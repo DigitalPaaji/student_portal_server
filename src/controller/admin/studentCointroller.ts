@@ -211,8 +211,8 @@ const {access} = req.admin;
     const [students, totalStudents] = await Promise.all([
       StudentModel.find(filter)
         .select(
-          "email phone fullname coursefees submitedfees studentStatus profileImage studentId coursediscount"
-        )
+          "email phone fullname coursefees submitedfees studentStatus profileImage studentId coursediscount followups nextFollowup "
+        ).slice("followups", -1)
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(safeLimit)
@@ -250,20 +250,103 @@ const {access} = req.admin;
 
 export const getStatus= async(req:Request,res:Response,next:NextFunction)=>{
   try {
-const [AllStudents,ActiveStudents,DropStudents,PassOutStudent,totalFees ]= await Promise.all([
+const [AllStudents,ActiveStudents,DropStudents,PassOutStudent,ActivetotalFees,PassOutTotalFees,DropOutTotalFees ]= await Promise.all([
 await StudentModel.countDocuments(),
 await StudentModel.countDocuments({studentStatus:"active"}),
 await StudentModel.countDocuments({studentStatus:"drop"}),
 await StudentModel.countDocuments({studentStatus:"pass out"}), 
- await StudentModel.aggregate([
-  {
+ await StudentModel.aggregate([ {
+    $match: {
+      studentStatus: "active",
+    },
+  },
+   {
+  
     $group: {
+      
       _id: null,
-
       totalCourseFees: {
         $sum: "$coursefees",
       },
+      
+      totalSubmittedFees: {
+        $sum: "$submitedfees",
+      },
 
+      totalDiscount: {
+        $sum: "$coursediscount.amount",
+      },
+    },
+  },
+  {
+    $project: {
+      _id: 0,
+      totalCourseFees: 1,
+      totalSubmittedFees: 1,
+      totalDiscount: 1,
+
+      remainingFees: {
+        $subtract: [
+          { $subtract: ["$totalCourseFees", "$totalDiscount"] },
+          "$totalSubmittedFees",
+        ],
+      },
+    },
+  },
+]),
+ await StudentModel.aggregate([ {
+    $match: {
+      studentStatus: "pass out",
+    },
+  },
+   {
+  
+    $group: {
+      
+      _id: null,
+      totalCourseFees: {
+        $sum: "$coursefees",
+      },
+      
+      totalSubmittedFees: {
+        $sum: "$submitedfees",
+      },
+
+      totalDiscount: {
+        $sum: "$coursediscount.amount",
+      },
+    },
+  },
+  {
+    $project: {
+      _id: 0,
+      totalCourseFees: 1,
+      totalSubmittedFees: 1,
+      totalDiscount: 1,
+
+      remainingFees: {
+        $subtract: [
+          { $subtract: ["$totalCourseFees", "$totalDiscount"] },
+          "$totalSubmittedFees",
+        ],
+      },
+    },
+  },
+]),
+ await StudentModel.aggregate([ {
+    $match: {
+      studentStatus: "drop",
+    },
+  },
+   {
+  
+    $group: {
+      
+      _id: null,
+      totalCourseFees: {
+        $sum: "$coursefees",
+      },
+      
       totalSubmittedFees: {
         $sum: "$submitedfees",
       },
@@ -292,7 +375,11 @@ await StudentModel.countDocuments({studentStatus:"pass out"}),
 ])
     
 
-return res.status(200).json({success:true,studentStatus:{AllStudents,ActiveStudents,DropStudents,PassOutStudent,totalFees:totalFees[0]}})
+return res.status(200).json({success:true,studentStatus:{AllStudents,ActiveStudents,DropStudents,PassOutStudent,totalFees:ActivetotalFees[0],
+PassOutTotalFees:PassOutTotalFees[0],
+DropOutTotalFees:DropOutTotalFees[0],
+
+}})
 
 
   } catch (error) {
@@ -417,7 +504,7 @@ export const searchStudent = async(req: Request,res: Response,next:NextFunction)
 
 
 
-export const AddFollowUp = async(req:Request,res: Response,next:NextFunction)=>{
+  export const AddFollowUp = async(req:Request,res: Response,next:NextFunction)=>{
   try {
  const {note,nextFollowup} = req.body
   const studentId = req.params.id;
@@ -441,7 +528,6 @@ export const AddFollowUp = async(req:Request,res: Response,next:NextFunction)=>{
     next(error)
   }
 }
-
 
 
 
