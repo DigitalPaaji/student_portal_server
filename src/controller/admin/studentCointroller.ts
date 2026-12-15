@@ -144,6 +144,7 @@ const {access} = req.admin;
       limit = "20",
       search = "",
       studentStatus = "",
+      year=""
     } = req.query;
 
     const pageNumber = Number(page);
@@ -182,7 +183,14 @@ const {access} = req.admin;
 
   const filter: Record<string, any> = {};
 
-    // Search by fullname, email, phone, or studentId
+    if(year){
+  const selectedYear = Number(year);
+   filter["registration.date"] = {
+    $gte: new Date(`${selectedYear}-01-01T00:00:00.000Z`),
+    $lt: new Date(`${selectedYear + 1}-01-01T00:00:00.000Z`),
+  };
+    } 
+
     if (searchText) {
       const escapedSearch = searchText.replace(
         /[.*+?^${}()|[\]\\]/g,
@@ -207,7 +215,9 @@ const {access} = req.admin;
       );
     }
 
-    // Fetch students and count matching records simultaneously
+
+    // Students and count matching records simultaneously
+  
     const [students, totalStudents] = await Promise.all([
       StudentModel.find(filter)
         .select(
