@@ -56,6 +56,7 @@ export interface IStudent extends Document {
   teacherAsign :mongoose.Types.ObjectId | null;
   followups :IFollow[];
   nextFollowup:Date | null ;
+  next_fees_collect_date:Date | null ;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -145,6 +146,13 @@ dropoutremark:{
   type:String,
   default:""
 },
+
+
+ next_fees_collect_date: {
+      type: Date,
+      default: null,
+    },
+
 
   registration: {
     amount: {

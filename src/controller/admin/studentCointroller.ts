@@ -29,7 +29,8 @@ export const createStudents = async (
       studentStatus,
       dropoutremark,
       registration,
-      installments
+      installments,
+      next_fees_collect_date
     } = req.body;
 
     const admin = req.admin;
@@ -99,6 +100,7 @@ const payload={
       submitedfees,
       createBy: admin._id,
       createByModel: "superadmin" as const,
+      next_fees_collect_date: next_fees_collect_date? next_fees_collect_date:null
 }
 
    
@@ -179,6 +181,7 @@ const {access} = req.admin;
         message: "Invalid student status.",
         allowedStatuses,
       });
+
     }
 
   const filter: Record<string, any> = {};
@@ -429,7 +432,7 @@ const {fullname,
       studentStatus,
       dropoutremark,
       registration,
-      installments}= req.body;
+      installments,next_fees_collect_date}= req.body;
 
 const student = await StudentModel.findById(studentModleID);
 
@@ -472,6 +475,7 @@ student.coursediscount=coursediscount
 student.teacherAsign=teacherAsign
 student.studentStatus=studentStatus
 student.dropoutremark=dropoutremark
+student.next_fees_collect_date=next_fees_collect_date ?next_fees_collect_date :null
 
 await student.save();
 
