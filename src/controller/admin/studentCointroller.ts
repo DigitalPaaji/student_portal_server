@@ -146,7 +146,8 @@ const {access} = req.admin;
       limit = "20",
       search = "",
       studentStatus = "",
-      year=""
+      year="",
+      month=""
     } = req.query;
 
     const pageNumber = Number(page);
@@ -186,6 +187,8 @@ const {access} = req.admin;
 
   const filter: Record<string, any> = {};
 
+
+  
     if(year){
   const selectedYear = Number(year);
    filter["registration.date"] = {
@@ -193,7 +196,26 @@ const {access} = req.admin;
     $lt: new Date(`${selectedYear + 1}-01-01T00:00:00.000Z`),
   };
     } 
+if (month && typeof month === "string") {
+      const [selectedYear, selectedMonth] = month.split("-").map(Number);
 
+      if (
+        !selectedYear ||
+        !selectedMonth ||
+        selectedMonth < 1 ||
+        selectedMonth > 12
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid month format. Use YYYY-MM (e.g. 2026-02)",
+        });
+      }
+
+      filter["registration.date"] = {
+        $gte: new Date(Date.UTC(selectedYear, selectedMonth - 1, 1)),
+        $lt: new Date(Date.UTC(selectedYear, selectedMonth, 1)),
+      };
+    }
     if (searchText) {
       const escapedSearch = searchText.replace(
         /[.*+?^${}()|[\]\\]/g,
@@ -422,7 +444,6 @@ try {
 
 const studentModleID = req.params.id;
 const {fullname,
-
       phone,
       subjects,
       studentId,
@@ -432,14 +453,16 @@ const {fullname,
       studentStatus,
       dropoutremark,
       registration,
-      installments,next_fees_collect_date}= req.body;
+      installments,
+      next_fees_collect_date
+        }= req.body;
 
 const student = await StudentModel.findById(studentModleID);
 
 if(!student){ return res.status(400).json({success:false,message:"student not found"})}
  const  submitedfees= Number(registration?.amount ?? 0) + installments?.reduce((acc : Number, current:any) => acc + current.amount, 0)
 
-if(teacherAsign !==student.teacherAsign){
+    if(teacherAsign !==student.teacherAsign){
   if(student.teacherAsign){
     const OldTeacher = await Teacher.findById(student.teacherAsign);
    if(OldTeacher){
@@ -462,22 +485,21 @@ if(teacherAsign !==student.teacherAsign){
 
   }
 }
-                      
-student.fullname=fullname
-student.subjects=subjects
-student.phone=phone
-student.studentId=studentId
-student.coursefees=coursefees
-student.installments=installments
-student.submitedfees=submitedfees
-student.registration=registration
-student.coursediscount=coursediscount
-student.teacherAsign=teacherAsign
-student.studentStatus=studentStatus
-student.dropoutremark=dropoutremark
-student.next_fees_collect_date=next_fees_collect_date ?next_fees_collect_date :null
-
-await student.save();
+                     
+  student.fullname=fullname 
+  student.subjects=subjects
+  student.phone=phone
+  student.studentId=studentId
+  student.coursefees=coursefees
+  student.installments=installments
+  student.submitedfees=submitedfees
+  student.registration=registration
+  student.coursediscount=coursediscount
+  student.teacherAsign=teacherAsign
+  student.studentStatus=studentStatus
+  student.dropoutremark=dropoutremark
+  student.next_fees_collect_date=next_fees_collect_date ?next_fees_collect_date :null
+ await student.save();
 
 
 
@@ -622,5 +644,114 @@ export const upcomingFollowUp = async (
     next(error);
   }
 };
+
+
+
+export const getStudentFee = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const {
+      month,
+      collected,
+      mode,
+    } = req.query;
+
+    const now = new Date();
+
+    // Selected month: YYYY-MM
+    let startOfMonth: Date;
+    let startOfNextMonth: Date;
+
+    if (month && typeof month === "string") {
+      const [year, monthNumber] = month.split("-").map(Number);
+
+      if (
+        !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid month format. Use YYYY-MM",
+        });
+      }
+
+      startOfMonth = new Date(Date.UTC(year, monthNumber - 1, 1));
+      startOfNextMonth = new Date(Date.UTC(year, monthNumber, 1));
+    } else {
+      startOfMonth = new Date(
+        Date.UTC(now.getFullYear(), now.getMonth(), 1)
+      );
+
+      startOfNextMonth = new Date(
+        Date.UTC(now.getFullYear(), now.getMonth() + 1, 1)
+      );
+    }
+
+    const filter: Record<string, any> = {};
+
+    // This month's fee due
+    if (collected === "due") {
+      filter.next_fees_collect_date = {
+        $gte: startOfMonth,
+        $lt: startOfNextMonth,
+      };
+    }
+
+    // This month's collection
+    else if (collected === "collection") {
+      const paymentConditions: any[] = [
+        {
+          "registration.date": {
+            $gte: startOfMonth,
+            $lt: startOfNextMonth,
+          },
+        },
+        {
+          installments: {
+            $elemMatch: {
+              date: {
+                $gte: startOfMonth,
+                $lt: startOfNextMonth,
+              },
+              ...(mode ? { mode } : {}),
+            },
+          },
+        },
+      ];
+
+      if (mode) {
+        paymentConditions[0]["registration.mode"] = mode;
+      }
+
+      filter.$or = paymentConditions;
+    }
+
+    // No collection/due filter: optionally filter by payment mode
+    else if (mode) {
+      filter.$or = [
+        { "registration.mode": mode },
+        { "installments.mode": mode },
+      ];
+    }
+
+    const getStudent = await StudentModel.find(filter)
+      .select(
+        "email phone fullname registration installments next_fees_collect_date coursefees submitedfees studentStatus profileImage studentId coursediscount followups nextFollowup"
+      )
+      .sort({ createdAt: -1, _id: -1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      student: getStudent,
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
 
 
