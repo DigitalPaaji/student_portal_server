@@ -654,7 +654,8 @@ export const getStudentFee = async (
 ) => {
   try {
     const {
-      month,
+      startDate,
+      endDate,
       collected,
       mode,
     } = req.query;
@@ -662,40 +663,74 @@ export const getStudentFee = async (
     const now = new Date();
 
     // Selected month: YYYY-MM
-    let startOfMonth: Date;
-    let startOfNextMonth: Date;
+      let startOfDay: Date;
+    let endOfDay: Date;
 
-    if (month && typeof month === "string") {
-      const [year, monthNumber] = month.split("-").map(Number);
+    if (!startDate && !endDate) {
+      startOfDay = new Date(Date.UTC(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+      ));
 
+      endOfDay = new Date(startOfDay);
+      endOfDay.setUTCDate(endOfDay.getUTCDate() + 1);
+    } else {
       if (
-        !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)
+        typeof startDate !== "string" ||
+        typeof endDate !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(startDate) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(endDate)
       ) {
         return res.status(400).json({
           success: false,
-          message: "Invalid month format. Use YYYY-MM",
+          message: "Please provide valid startDate and endDate (YYYY-MM-DD)",
+        });
+      }
+  const parseDate = (value: string) => {
+        const [year, month, day] = value.split("-").map(Number);
+        const date = new Date(Date.UTC(year, month - 1, day));
+
+        if (
+          date.getUTCFullYear() !== year ||
+          date.getUTCMonth() !== month - 1 ||
+          date.getUTCDate() !== day
+        ) {
+          return null;
+        }
+
+        return date;
+      };
+
+      startOfDay = parseDate(startDate)!;
+      const selectedEndDate = parseDate(endDate);
+
+      if (!startOfDay || !selectedEndDate) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid calendar date",
         });
       }
 
-      startOfMonth = new Date(Date.UTC(year, monthNumber - 1, 1));
-      startOfNextMonth = new Date(Date.UTC(year, monthNumber, 1));
-    } else {
-      startOfMonth = new Date(
-        Date.UTC(now.getFullYear(), now.getMonth(), 1)
-      );
+      if (startOfDay > selectedEndDate) {
+        return res.status(400).json({
+          success: false,
+          message: "startDate cannot be greater than endDate",
+        });
+      }
 
-      startOfNextMonth = new Date(
-        Date.UTC(now.getFullYear(), now.getMonth() + 1, 1)
-      );
+      // Exclusive upper boundary
+      endOfDay = new Date(selectedEndDate);
+      endOfDay.setUTCDate(endOfDay.getUTCDate() + 1);
     }
 
     const filter: Record<string, any> = {};
 
     // This month's fee due
     if (collected === "due") {
-      filter.next_fees_collect_date = {
-        $gte: startOfMonth,
-        $lt: startOfNextMonth,
+       filter.next_fees_collect_date = {
+         $gte: startOfDay,
+        $lt: endOfDay,
       };
     }
 
@@ -703,17 +738,17 @@ export const getStudentFee = async (
     else if (collected === "collection") {
       const paymentConditions: any[] = [
         {
-          "registration.date": {
-            $gte: startOfMonth,
-            $lt: startOfNextMonth,
+         "registration.date": {
+           $gte: startOfDay,
+                $lt: endOfDay,
           },
         },
         {
           installments: {
             $elemMatch: {
               date: {
-                $gte: startOfMonth,
-                $lt: startOfNextMonth,
+                  $gte: startOfDay,
+                $lt: endOfDay,
               },
               ...(mode ? { mode } : {}),
             },
