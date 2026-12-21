@@ -26,6 +26,7 @@ import  teacherRoutes from "./routes/admin/teacherRoutes"
 import  SubjectRoutesadmin from "./routes/admin/subjectRoutes"
 import  studentsRoutesAdmin from "./routes/admin/studentsRoutes"
 import  LeadRoute from "./routes/admin/LeadRoute"
+import  BatchRoutes from "./routes/admin/BatchRoutes"
 
 
 
@@ -133,6 +134,7 @@ app.use("/api/v1/admin/teacher",teacherRoutes)
 app.use("/api/v1/admin/subject",SubjectRoutesadmin)
 app.use("/api/v1/admin/students",studentsRoutesAdmin)
 app.use("/api/v1/admin/lead",LeadRoute)
+app.use("/api/v1/admin/batch",BatchRoutes)
 
 
 

@@ -13,12 +13,14 @@ export interface IModule extends Document {
   title: string;
   slug: string;
   description?: string;
+  mode?: string;
   content?: string;
   order: number;
   level :number;
   createBy: mongoose.Types.ObjectId;
   assignteacher: mongoose.Types.ObjectId;
   assignStudent: mongoose.Types.ObjectId[];
+  duration:string;
   createByModel: "superadmin" | "Teacher";
   answerSubmite: IAnswerSubmit[];
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
@@ -68,11 +70,21 @@ const ModuleSchema = new Schema<IModule>(
     type:Number,
     default:1
      },
+     
     title: {
       type: String,
       required: true,
       trim: true, 
     },
+    duration:{
+      type:String
+    },
+  
+     mode:{
+    type:String,
+    enum:["Hybrid","Online","Offline"],
+    default:"Hybrid"
+      },
 
     slug: {
       type: String,

@@ -51,9 +51,6 @@ const {access} = req.admin;
 
     const subjects = await Subject.find().populate("createBy","email");
  return res.status(200).json({success:true,subjects})
-     
-
-
 
     } catch (error) {
        next(error) 
