@@ -1,7 +1,7 @@
 import express from "express";
 // import { createStudents, getSingleStudent, getStudents, searchStudent, ToggleStudent, updateAdmin } from "../../controller/admin/studentCointroller";
 import { verifyAdmin } from "../../helper/verifyAdmin";
-import { AddFollowUp, createStudents, DeleteFollowUp, getSingleStudent, getStatus, getStudentFee, getStudents, searchStudent, upcomingFollowUp, updateAdmin } from "../../controller/admin/studentCointroller";
+import { AddFollowUp, createStudents, DeleteFollowUp, getSingleStudent, getStatus, getStudentCount, getStudentFee, getStudents, searchStudent, upcomingFollowUp, updateAdmin } from "../../controller/admin/studentCointroller";
 
 
 const route = express.Router();
@@ -9,6 +9,7 @@ const route = express.Router();
 
 route.post("/create",verifyAdmin,createStudents)
 route.get("/get-all",verifyAdmin,getStudents)
+route.get("/student_count",verifyAdmin,getStudentCount)
 route.get("/get-status",verifyAdmin,getStatus)
 route.get("/upcomingfollowups",verifyAdmin,upcomingFollowUp)
 route.get("/getFeesStudent",verifyAdmin,getStudentFee)

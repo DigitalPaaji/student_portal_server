@@ -27,6 +27,7 @@ import  SubjectRoutesadmin from "./routes/admin/subjectRoutes"
 import  studentsRoutesAdmin from "./routes/admin/studentsRoutes"
 import  LeadRoute from "./routes/admin/LeadRoute"
 import  BatchRoutes from "./routes/admin/BatchRoutes"
+import  whatsppRoutes from "./routes/admin/whatsppRoutes"
 
 
 
@@ -34,6 +35,7 @@ import  AuthRoutes from "./routes/teachers/AuthRoutes"
 import  SubjectRoutes from "./routes/teachers/SubjectRoutes"
 import  studentsRoutes from "./routes/teachers/studentsRoutes"
 import  demoRoutes from "./routes/teachers/demoRoutes"
+import  batchTeacherRoutes from "./routes/teachers/batchTeacherRoutes"
 
 
 
@@ -135,6 +137,7 @@ app.use("/api/v1/admin/subject",SubjectRoutesadmin)
 app.use("/api/v1/admin/students",studentsRoutesAdmin)
 app.use("/api/v1/admin/lead",LeadRoute)
 app.use("/api/v1/admin/batch",BatchRoutes)
+app.use("/api/v1/admin/whatsapp",whatsppRoutes)
 
 
 
@@ -148,6 +151,7 @@ app.use("/api/v1/teacher/auth",AuthRoutes)
 app.use("/api/v1/teacher/subject",SubjectRoutes)
 app.use("/api/v1/teacher/students",studentsRoutes)
 app.use("/api/v1/teacher/demo",demoRoutes)
+app.use("/api/v1/teacher/batch",batchTeacherRoutes)
 
 
 

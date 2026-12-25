@@ -153,7 +153,7 @@ export const AddnewModules = async (req:Request,res:Response,next:NextFunction) 
 
 
       
-    const { title,description,content,status,subjectId,assignteacher,level,assignStudent}=req.body;
+    const { title,description,content,status,subjectId,level}=req.body;
     
     const Admin = req.admin
     if (!Admin?._id) {
@@ -184,8 +184,6 @@ export const AddnewModules = async (req:Request,res:Response,next:NextFunction) 
       slug,
       description,
       content,
-      assignteacher,
-      assignStudent:assignStudent,
       level:level,
       createBy: Admin._id,
       createByModel:"superadmin",
@@ -200,17 +198,11 @@ export const AddnewModules = async (req:Request,res:Response,next:NextFunction) 
     
    
 
- return res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Module created successfully",
       module:newmodule,
-    });
-
-
-
-
-
-
+       });
 
 
     } catch (error) {
@@ -288,7 +280,7 @@ try {
 
 const moduleId = req.params.id;
 
- const {title,description,content,status,assignteacher,level,assignStudent} = req.body
+ const {title,description,content,status,level} = req.body
     
     const module = await ModuleModel.findById(moduleId)
     if(!module){
@@ -297,15 +289,14 @@ const moduleId = req.params.id;
         message: "Module not found",
       });
     }
-module.title= title
-module.description= description
-module.content= content
-module.status= status 
-module.assignteacher= assignteacher 
-module.level= level 
-module.assignStudent= assignStudent 
+      module.title= title
+       module.description= description
+        module.content= content
+         module.status= status 
+          module.level= level 
 
- await module.save();
+
+      await module.save();
 
     return res.status(200).json({
       success: true,
@@ -579,3 +570,4 @@ return res.status(200).json({success:true,message:"Question Updated"})
     next(error)
   }
 }
+

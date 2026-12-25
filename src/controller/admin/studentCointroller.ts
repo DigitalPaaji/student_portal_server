@@ -107,7 +107,7 @@ const payload={
 
  const student= await StudentModel.create(payload)
 
-teacher.students.push(student._id)
+// teacher.students.push(student._id)
    await teacher.save()
 
  
@@ -281,6 +281,16 @@ if (month && typeof month === "string") {
   } catch (error) {
     next(error)
   }
+}
+
+export const getStudentCount= async(req:Request,res:Response,next:NextFunction)=>{
+try {
+  const studentCount = await StudentModel.estimatedDocumentCount()
+  return res.status(200).json({success:true,count:studentCount})
+
+} catch (error) {
+  next(error)
+}
 }
 
 export const getStatus= async(req:Request,res:Response,next:NextFunction)=>{

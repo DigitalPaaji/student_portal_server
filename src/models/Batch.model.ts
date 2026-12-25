@@ -36,7 +36,10 @@ const BatchSchema = new Schema({
         type:Number,
         required:true,
     },
-
+   level:{
+    type:Number,
+    default:1
+   },
     status:{
     type:String,
     enum:["Running","Upcoming"],

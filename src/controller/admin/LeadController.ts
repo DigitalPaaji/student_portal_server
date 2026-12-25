@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import XLSX from "xlsx";
 import fs from "fs";
 import Teacher from "../../models/teachermodel";
+import { sendAutoMesageWhatsapp } from "../../helper/whatsapp/whatsappClient";
 
 export const createLead = async (
   req: Request,
@@ -98,9 +99,40 @@ export const createLead = async (
         return;
       }
       teacher.demos.push(lead._id);
-
+  
       await teacher.save();
+   const message = `Hello ${name}! 👋
+
+Your course demo class at DigitalPaaji Academy has been scheduled successfully. 🎓
+
+📅 Demo Date: ${demo.demodate}
+
+We're excited to help you explore our courses and learning opportunities.
+
+See you soon! 😊
+
+Team DigitalPaaji Academy`;
+      await sendAutoMesageWhatsapp(phone,message)
     }
+
+   if(source=="WALK_IN"){
+   const message = `🙏 Thank you, ${name}!
+
+Thank you for showing interest in DigitalPaaji Academy. ❤️
+
+We're excited to help you take the next step in your learning journey.
+
+🎓 Learn New Skills | Build Your Career | Achieve Your Goals
+
+Our team will contact you shortly with more details.
+
+Thank you for choosing DigitalPaaji Academy! 😊`;
+
+     await sendAutoMesageWhatsapp(phone,message)
+   }
+
+
+
 
     res.status(201).json({
       success: true,
@@ -541,16 +573,7 @@ export const EditLead = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    // const { access } = req.admin;
-
-    // Check CRM access
-    // if (!access.includes("crm")) {
-    //   res.status(401).json({
-    //     success: false,
-    //     message: "You don't have access",
-    //   });
-    //   return;
-    // }
+    
 
     const { id } = req.params;
 
@@ -652,6 +675,20 @@ export const EditLead = async (
       }
       demo.status = "active";
       lead.demo = demo;
+
+
+      const message = `Hello ${name}! 👋
+
+Your course demo class at DigitalPaaji Academy has been scheduled successfully. 🎓
+
+📅 Demo Date: ${demo.demodate}
+
+We're excited to help you explore our courses and learning opportunities.
+
+See you soon! 😊
+
+Team DigitalPaaji Academy`;
+      await sendAutoMesageWhatsapp(phone,message)
     }
 
     await lead.save();

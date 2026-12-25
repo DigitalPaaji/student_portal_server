@@ -3,6 +3,7 @@ import Teacher from "../../models/teachermodel";
 import bcrypt  from "bcryptjs"
 import JWT from "jsonwebtoken"
 import { Subject } from "../../models/SubjectModel";
+import Batch from "../../models/Batch.model";
 
 export  const loginTeacher= async (req:Request,res:Response,next:NextFunction)=>{
     try {
@@ -58,10 +59,11 @@ const isProduction = process.env.NODE_ENV === "production";
 export const getTeacher = async(req:Request,res:Response,next:NextFunction)=>{
 try {
    
-const teacher  = req.teacher
-const subjects = await Subject.find()
-return res.status(200).json({success:true,teacher,subjects})
+   const teacher  = req.teacher 
+   const batchs = await Batch.find({teacher:teacher?._id}).select("subject timingDay status").populate("subject","title").lean();
 
+
+  return res.status(200).json({success:true,teacher,batchs})
 } catch (error) {
   next(error) 
 }

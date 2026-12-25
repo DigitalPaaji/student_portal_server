@@ -15,10 +15,10 @@ export interface ITeacher extends Document {
   qualification?: string;
   experience?: number;
 
-   subjects: string[];
-   modules: mongoose.Types.ObjectId[];
+  //  subjects: string[];
+   batch: mongoose.Types.ObjectId[];
    demos: mongoose.Types.ObjectId[];
-  students:mongoose.Types.ObjectId[];
+  // students:mongoose.Types.ObjectId[];
   isVerified: boolean;
   isActive: boolean;
 
@@ -86,17 +86,17 @@ const teacherSchema = new Schema<ITeacher>(
       default: 0,
     },
 
-    subjects: {
-      type: [String],
-      default: [],
-    },
+    // subjects: {
+    //   type: [String],
+    //   default: [],
+    // },
 
-    modules: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "Module",
-      },
-    ],
+    // modules: [
+    //   {
+    //     type: Schema.Types.ObjectId,
+    //     ref: "Module",
+    //   },
+    // ],
 
     isVerified: {
       type: Boolean,
@@ -112,11 +112,16 @@ const teacherSchema = new Schema<ITeacher>(
       type: Boolean,
       default: true,
     },
-  students:[
-    {type:mongoose.Schema.Types.ObjectId,
-      ref:"Student"
-    }
-   ]
+  // students:[
+  //   {type:mongoose.Schema.Types.ObjectId,
+  //     ref:"Student"
+  //   }
+  //  ]
+
+  batch:[{
+    type:mongoose.Types.ObjectId,
+    ref:""
+  }]
    
   },
   {
@@ -124,7 +129,10 @@ const teacherSchema = new Schema<ITeacher>(
   }
 );
 
-// Export Model
+
+
+
+
 const Teacher = learningDB.model<ITeacher>(
   "Teacher",
   teacherSchema

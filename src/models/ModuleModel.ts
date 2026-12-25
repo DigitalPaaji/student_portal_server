@@ -18,8 +18,6 @@ export interface IModule extends Document {
   order: number;
   level :number;
   createBy: mongoose.Types.ObjectId;
-  assignteacher: mongoose.Types.ObjectId;
-  assignStudent: mongoose.Types.ObjectId[];
   duration:string;
   createByModel: "superadmin" | "Teacher";
   answerSubmite: IAnswerSubmit[];
@@ -131,17 +129,6 @@ const ModuleSchema = new Schema<IModule>(
       enum: ["DRAFT", "PUBLISHED", "ARCHIVED"],
       default: "DRAFT",
     },
-    
-    assignteacher:{
-  type:mongoose.Schema.Types.ObjectId,
-  ref:"Teacher",
-  default:null
- },
-
-  assignStudent:[{
-   type:mongoose.Schema.Types.ObjectId,
-   ref:"Student"
-    }],
 
 
     isActive: {
