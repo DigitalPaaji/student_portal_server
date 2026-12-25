@@ -101,17 +101,16 @@ export const createLead = async (
       teacher.demos.push(lead._id);
   
       await teacher.save();
-   const message = `Hello ${name}! 👋
+  const message = `Dear ${name},
 
-Your course demo class at DigitalPaaji Academy has been scheduled successfully. 🎓
+🙏 Thank you for visiting Digital Paaji Academy and choosing us for your learning journey!
 
-📅 Demo Date: ${demo.demodate}
+We truly appreciate your trust in us. ❤️ We look forward to helping you enhance your skills, explore new opportunities, and achieve your career goals.
 
-We're excited to help you explore our courses and learning opportunities.
+🎓 Welcome to the Digital Paaji Academy family!
 
-See you soon! 😊
-
-Team DigitalPaaji Academy`;
+Regards,
+Digital Paaji Academy Team`;
       await sendAutoMesageWhatsapp(phone,message)
     }
 
@@ -677,17 +676,30 @@ export const EditLead = async (
       lead.demo = demo;
 
 
-      const message = `Hello ${name}! 👋
+     const demoDate = new Date(demo.demodate);
 
-Your course demo class at DigitalPaaji Academy has been scheduled successfully. 🎓
+const message = `Hello ${name}! 😊
 
-📅 Demo Date: ${demo.demodate}
+Your demo session with Digital Paaji Academy has been successfully scheduled.
 
-We're excited to help you explore our courses and learning opportunities.
+📅 Date: ${demoDate.toLocaleDateString("en-IN", {
+  day: "2-digit",
+  month: "long",
+  year: "numeric",
+})}
 
-See you soon! 😊
+⏰ Time: ${demoDate.toLocaleTimeString("en-IN", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: true,
+})}
 
-Team DigitalPaaji Academy`;
+📍 Venue: Digital Paaji Academy
+
+We look forward to welcoming you! 🎓
+
+Regards,
+Digital Paaji Academy Team`;
       await sendAutoMesageWhatsapp(phone,message)
     }
 
