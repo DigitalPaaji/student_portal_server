@@ -472,29 +472,7 @@ const student = await StudentModel.findById(studentModleID);
 if(!student){ return res.status(400).json({success:false,message:"student not found"})}
  const  submitedfees= Number(registration?.amount ?? 0) + installments?.reduce((acc : Number, current:any) => acc + current.amount, 0)
 
-    if(teacherAsign !==student.teacherAsign){
-  if(student.teacherAsign){
-    const OldTeacher = await Teacher.findById(student.teacherAsign);
-   if(OldTeacher){
-
-     OldTeacher.students= OldTeacher?.students.filter((itm)=>itm.toString()  !==  student._id.toString() )
-     await OldTeacher.save()
-   }
-  
-  const teacher = await Teacher.findById(teacherAsign);
-
-   if(!teacher){
-  return res.status(404).json({
-    success:false,message:"Teacher Not Found"
-  })
-   }
-
-  teacher.students.push(student._id)
-   await teacher.save()
-
-
-  }
-}
+ 
                      
   student.fullname=fullname 
   student.subjects=subjects

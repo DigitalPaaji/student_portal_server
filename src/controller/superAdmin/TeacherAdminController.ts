@@ -53,7 +53,7 @@ export const signupTeacher = async (req: Request,res: Response,next:NextFunction
       bio,
       qualification,
       experience,
-      subjects,
+
     });
 await emailQueue.add("sendWelcomeEmail", {
   targetEmail: email.toLowerCase(),

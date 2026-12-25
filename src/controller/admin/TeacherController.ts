@@ -24,7 +24,7 @@ export const signupTeacher = async (req: Request,res: Response,next:NextFunction
   })
 }
 
-    const {fullname,email,password,phone,designation,specialization,bio,qualification,experience,subjects,
+    const {fullname,email,password,phone,designation,specialization,bio,qualification,experience,
     } = req.body;
       
     // Validate required fields
@@ -60,7 +60,7 @@ export const signupTeacher = async (req: Request,res: Response,next:NextFunction
       bio,
       qualification,
       experience,
-      subjects,
+ 
     });
 await emailQueue.add("sendWelcomeEmail", {
   targetEmail: email.toLowerCase(),
@@ -312,76 +312,6 @@ export const createTeacherAttendance = async (
 };
 
 
-export const addStudent = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
-  try {
-    const { id: teacherId } = req.params;
-    const { studentID } = req.body;
-
-    // Validate IDs
-    if (
-      !mongoose.isValidObjectId(teacherId) ||
-      !mongoose.isValidObjectId(studentID)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid teacher ID or student ID",
-      });
-    }
-
-    // Find teacher
-    const teacher = await Teacher.findById(teacherId);
-
-    if (!teacher) {
-      return res.status(404).json({
-        success: false,
-        message: "Teacher not found",
-      });
-    }
-const student = await StudentModel.findById(studentID)
-
-if(!student){
-  return res.status(404).json({success:false,message:"Student Not Found"})
-}
-
-
-
-    const included = teacher.students.some(
-      (id) => id.toString() === studentID
-    );
-
-    if (included) {
-      // Remove student
-      teacher.students = teacher.students.filter(
-        (id) => id.toString() !== studentID
-      );
-       student.teacherAsign= null
-    
-      } else {
-      // Add student
-      teacher.students.push(studentID);
-         student.teacherAsign= teacher?._id
-    }
-await student.save()
-    await teacher.save();
-
-    // Populate students before returning the response
-    await teacher.populate("students", "fullname email studentId");
-
-    return res.status(200).json({
-      success: true,
-      message: included
-        ? "Student removed from teacher successfully"
-        : "Student added to teacher successfully",
-      students: teacher.students,
-    });
-  } catch (error) {
-    next(error); 
-  }
-};
 
 
 

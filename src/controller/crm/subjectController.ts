@@ -177,8 +177,8 @@ export const AddnewModulesCrm = async (req:Request,res:Response,next:NextFunctio
       slug,
       description,
       content,
-      assignteacher,
-      assignStudent:assignStudent,
+  
+
       level:level,
       createBy: Admin._id,
       createByModel:"superadmin",
@@ -187,7 +187,7 @@ export const AddnewModulesCrm = async (req:Request,res:Response,next:NextFunctio
     
     
     
-    subject.subjectmodules.push(newmodule._id);
+    // subject.subjectmodules.push(newmodule._id);
     
     await subject.save()
     
@@ -233,9 +233,9 @@ module.title= title
 module.description= description
 module.content= content
 module.status= status 
-module.assignteacher= assignteacher 
+
 module.level= level 
-module.assignStudent= assignStudent 
+
 
  await module.save();
 
